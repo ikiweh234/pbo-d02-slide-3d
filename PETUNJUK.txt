@@ -1,0 +1,19 @@
+SLIDE PRESENTASI - SMART HOME AUTOMATION SIMULATOR (UAS PBO D02)
+
+Cara membuka:
+1. Extract folder ini.
+2. Buka terminal di folder hasil extract.
+3. Jalankan:  python3 -m http.server 8000
+4. Buka browser: http://localhost:8000/index.html
+
+Jangan buka index.html dengan klik langsung (file://) karena browser
+mem-blok fetch untuk file lokal. Cara di atas wajib dipakai.
+
+Kontrol:
+- Gulir / tombol panah untuk pindah slide (15 slide).
+- Tombol UTS / Siang terang / Malam + gerak mengubah skenario rumah 3D.
+- "Jalankan simulasi" memakai skenario UTS, "Reset" mengembalikan semua perangkat mati.
+
+Catatan:
+File state-rumah.json sengaja tidak disertakan, supaya slide berada
+dalam mode skenario. Jembatan ke program Java hanya dipakai di laptop pembuat.
