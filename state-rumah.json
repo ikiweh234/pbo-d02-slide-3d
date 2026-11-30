@@ -1,6 +1,6 @@
 {
   "versi": 1,
-  "timestamp": 1796012196943,
+  "timestamp": 1796012199273,
   "sumber": "Java Main",
   "perangkat": [
     {"nama": "Lampu Tamu", "jenis": "Lampu", "lokasi": "Ruang Tamu", "daya": 20, "menyala": false, "kecerahan": 100, "suhuTarget": 0},
