@@ -1,6 +1,6 @@
 {
   "versi": 1,
-  "timestamp": 1796109670141,
+  "timestamp": 1796109772392,
   "sumber": "Java Main",
   "perangkat": [
     {"nama": "Lampu Tamu", "jenis": "Lampu", "lokasi": "Ruang Tamu", "daya": 20, "menyala": false, "kecerahan": 100, "suhuTarget": 0},
@@ -16,6 +16,5 @@
   "gerak": false,
   "modeHemat": false,
   "aturan": [
-    "Perangkat Lampu Tamu dimatikan"
   ]
 }
