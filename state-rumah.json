@@ -1,20 +1,21 @@
 {
   "versi": 1,
-  "timestamp": 1796109772392,
+  "timestamp": 1796109775620,
   "sumber": "Java Main",
   "perangkat": [
-    {"nama": "Lampu Tamu", "jenis": "Lampu", "lokasi": "Ruang Tamu", "daya": 20, "menyala": false, "kecerahan": 100, "suhuTarget": 0},
+    {"nama": "Lampu Tamu", "jenis": "Lampu", "lokasi": "Ruang Tamu", "daya": 20, "menyala": true, "kecerahan": 100, "suhuTarget": 0},
     {"nama": "AC Tamu", "jenis": "AC", "lokasi": "Ruang Tamu", "daya": 800, "menyala": false, "kecerahan": 0, "suhuTarget": 24},
     {"nama": "Lampu Kamar", "jenis": "Lampu", "lokasi": "Kamar Utama", "daya": 15, "menyala": false, "kecerahan": 100, "suhuTarget": 0},
     {"nama": "AC Kamar", "jenis": "AC", "lokasi": "Kamar Utama", "daya": 700, "menyala": false, "kecerahan": 0, "suhuTarget": 24},
     {"nama": "Lampu Dapur", "jenis": "Lampu", "lokasi": "Dapur", "daya": 18, "menyala": false, "kecerahan": 100, "suhuTarget": 0},
     {"nama": "Lampu Taman", "jenis": "Lampu", "lokasi": "Dapur", "daya": 25, "menyala": false, "kecerahan": 100, "suhuTarget": 0}
   ],
-  "totalBeban": 0,
+  "totalBeban": 20,
   "suhu": 29.0,
   "cahaya": 400,
   "gerak": false,
   "modeHemat": false,
   "aturan": [
+    "Perangkat Lampu Tamu dinyalakan"
   ]
 }
