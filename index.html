@@ -874,7 +874,7 @@ function updateVisuals() {
   roomLights.forEach((light, i) => {
     const ids = [["lampu-tamu"], ["lampu-kamar"], ["lampu-dapur", "lampu-taman"]][i];
     const level = Math.max(0, ...ids.map((id) => (byId[id].on ? byId[id].brightness : 0)));
-    light.userData.target = level * 14;
+    light.userData.target = level * 90;
   });
   airflows[0].visible = byId["ac-tamu"].on;
   airflows[1].visible = byId["ac-kamar"].on;
@@ -974,8 +974,8 @@ if (renderer) {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x8b9a95, 2.1));
-  const key = new THREE.DirectionalLight(0xffffff, 2.4);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8b9a95, 0.12));
+  const key = new THREE.DirectionalLight(0xffffff, 0.25);
   key.position.set(5, 9, 6);
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);
@@ -988,7 +988,7 @@ if (renderer) {
   shadowCam.bottom = -8;
   shadowCam.updateProjectionMatrix();
   scene.add(key);
-  const rim = new THREE.DirectionalLight(0xc8782c, 1.1);
+  const rim = new THREE.DirectionalLight(0xc8782c, 0.08);
   rim.position.set(-6, 3, -4);
   scene.add(rim);
 
@@ -1087,6 +1087,18 @@ if (renderer) {
     { owner: "lampu-dapur", x: 1.8, z: -0.7 },
     { owner: "lampu-taman", x: 2.9, z: 0.8 },
   ];
+  const haloCanvas = document.createElement("canvas");
+  haloCanvas.width = haloCanvas.height = 64;
+  const hctx = haloCanvas.getContext("2d");
+  const grd = hctx.createRadialGradient(32, 32, 2, 32, 32, 32);
+  grd.addColorStop(0, "rgba(255,217,160,0.95)");
+  grd.addColorStop(0.35, "rgba(255,199,120,0.35)");
+  grd.addColorStop(1, "rgba(255,199,120,0)");
+  hctx.fillStyle = grd;
+  hctx.fillRect(0, 0, 64, 64);
+  const haloTexture = new THREE.CanvasTexture(haloCanvas);
+  haloTexture.colorSpace = THREE.SRGBColorSpace;
+
   const capMat = mat(0xb0b8b0, 0.6);
   lampSpots.forEach(({ owner, x, z }) => {
     const m = new THREE.MeshStandardMaterial({
@@ -1102,6 +1114,15 @@ if (renderer) {
     byId[owner].mats.push(m);
     bulb.userData.info = { name: byId[owner].name, va: byId[owner].va, room: byId[owner].room };
     pickables.push(bulb);
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: haloTexture, transparent: true, opacity: 0, depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    }));
+    halo.position.copy(bulb.position);
+    halo.scale.set(0.75, 0.75, 1);
+    house.add(halo);
+    if (!byId[owner].halos) byId[owner].halos = [];
+    byId[owner].halos.push(halo);
     box(0.09, 0.08, 0.09, capMat, x, 1.31, z);
   });
 
@@ -1260,10 +1281,15 @@ if (renderer) {
     if (!reduced && !dragging) yaw += dt * 0.07;
     applyCamera();
     devices.forEach((d) => {
-      const base = d.on ? (d.type === "ac" ? 1.15 : 0.95 * d.brightness) : 0.05;
+      const base = d.on ? (d.type === "ac" ? 1.15 : 3.6 * d.brightness) : 0.02;
       const pulse = !reduced && d.on && d.type === "lamp" ? 1 + Math.sin(t * 4 + d.va) * 0.06 : 1;
       d.mats.forEach((m) => {
         m.emissiveIntensity = THREE.MathUtils.lerp(m.emissiveIntensity, base * pulse, Math.min(1, dt * 8));
+      });
+      const haloTarget = d.on && d.type === "lamp" ? 0.55 * d.brightness : 0;
+      (d.halos || []).forEach((h) => {
+        h.material.opacity = THREE.MathUtils.lerp(h.material.opacity, haloTarget, Math.min(1, dt * 8));
+        h.visible = h.material.opacity > 0.01;
       });
     });
     roomLights.forEach((light) => {
