@@ -1,22 +1,23 @@
 {
   "versi": 1,
-  "timestamp": 1796535466893,
+  "timestamp": 1796611995891,
   "sumber": "Java Main",
   "perangkat": [
-    {"nama": "Lampu Tamu", "jenis": "Lampu", "lokasi": "Ruang Tamu", "daya": 20, "menyala": false, "kecerahan": 100, "suhuTarget": 0},
-    {"nama": "AC Tamu", "jenis": "AC", "lokasi": "Ruang Tamu", "daya": 800, "menyala": false, "kecerahan": 0, "suhuTarget": 24},
-    {"nama": "Lampu Kamar", "jenis": "Lampu", "lokasi": "Kamar Utama", "daya": 15, "menyala": true, "kecerahan": 5, "suhuTarget": 0},
-    {"nama": "AC Kamar", "jenis": "AC", "lokasi": "Kamar Utama", "daya": 700, "menyala": true, "kecerahan": 0, "suhuTarget": 16},
-    {"nama": "Lampu Dapur", "jenis": "Lampu", "lokasi": "Dapur", "daya": 18, "menyala": false, "kecerahan": 100, "suhuTarget": 0},
-    {"nama": "Lampu Taman", "jenis": "Lampu", "lokasi": "Dapur", "daya": 25, "menyala": false, "kecerahan": 100, "suhuTarget": 0}
+    {"nama": "Lampu Tamu", "jenis": "Lampu", "lokasi": "Ruang Tamu", "daya": 20, "menyala": true, "kecerahan": 10, "suhuTarget": 0},
+    {"nama": "AC Tamu", "jenis": "AC", "lokasi": "Ruang Tamu", "daya": 800, "menyala": true, "kecerahan": 0, "suhuTarget": 24},
+    {"nama": "Lampu Kamar", "jenis": "Lampu", "lokasi": "Kamar Utama", "daya": 15, "menyala": true, "kecerahan": 6, "suhuTarget": 0},
+    {"nama": "AC Kamar", "jenis": "AC", "lokasi": "Kamar Utama", "daya": 700, "menyala": true, "kecerahan": 0, "suhuTarget": 24},
+    {"nama": "Lampu Dapur", "jenis": "Lampu", "lokasi": "Dapur", "daya": 18, "menyala": true, "kecerahan": 4, "suhuTarget": 0},
+    {"nama": "Lampu Taman", "jenis": "Lampu", "lokasi": "Taman", "daya": 25, "menyala": true, "kecerahan": 5, "suhuTarget": 0}
   ],
-  "totalBeban": 715,
+  "totalBeban": 1578,
   "suhu": 29.0,
   "cahaya": 400,
   "gerak": false,
   "modeHemat": false,
   "aturan": [
-    "Perangkat Lampu Kamar dinyalakan",
-    "Perangkat AC Kamar dinyalakan"
+    "Perangkat AC Kamar dinyalakan",
+    "Perangkat Lampu Dapur dinyalakan",
+    "Perangkat Lampu Taman dinyalakan"
   ]
 }

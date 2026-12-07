@@ -302,9 +302,20 @@ button{font:inherit;cursor:pointer}
             <button class="btn" id="run-sim" type="button">Jalankan simulasi</button>
             <button class="btn alt" id="reset-sim" type="button">Reset</button>
           </div>
+          <div class="simbtns" style="margin-top:.45cqw">
+            <span style="font-size:1.1cqw;align-self:center;opacity:.8">Kamera 3D:</span>
+            <button class="btn alt" id="cam-overall" type="button">Keseluruhan</button>
+            <button class="btn alt" id="cam-tamu" type="button">Ruang Tamu</button>
+            <button class="btn alt" id="cam-kamar" type="button">Kamar</button>
+            <button class="btn alt" id="cam-dapur" type="button">Dapur</button>
+            <button class="btn alt" id="cam-taman" type="button">Taman</button>
+            <button class="btn alt" id="cam-zoom-in" type="button">Zoom +</button>
+            <button class="btn alt" id="cam-zoom-out" type="button">Zoom -</button>
+          </div>
+          <p style="font-size:1.05cqw;margin:.45cqw 0 0;opacity:.75">Scroll mouse pada model untuk zoom, drag untuk memutar.</p>
         </div>
           <div class="stage3d" id="stage3d">
-            <canvas id="house-canvas" aria-label="Model 3D rumah dengan tiga ruangan dan enam perangkat"></canvas>
+            <canvas id="house-canvas" aria-label="Model 3D rumah dengan empat ruangan dan enam perangkat"></canvas>
             <div class="stage-top">
               <div class="sensor-read" id="sensor-read">31,5 °C · 200 lux · tanpa gerak</div>
               <div class="chips" role="group" aria-label="Pilih skenario simulasi">
@@ -349,7 +360,7 @@ button{font:inherit;cursor:pointer}
       <aside class="rail"><b>03</b><i></i></aside>
       <div class="body">
         <h2 class="title">Ruang Lingkup Simulasi</h2>
-        <p class="sub">Satu rumah, tiga ruangan, enam perangkat.</p>
+        <p class="sub">Satu rumah, empat ruangan, enam perangkat.</p>
         <div class="grid two" style="grid-template-columns:1.3fr .7fr">
           <div class="panel">
             <h3>Rumah Keluarga Awaludin</h3>
@@ -361,7 +372,7 @@ button{font:inherit;cursor:pointer}
                 <tr><td>Kamar Utama</td><td>Lampu Kamar</td><td class="num">15 VA</td></tr>
                 <tr><td>Kamar Utama</td><td>AC Kamar</td><td class="num">700 VA</td></tr>
                 <tr><td>Dapur</td><td>Lampu Dapur</td><td class="num">18 VA</td></tr>
-                <tr><td>Dapur</td><td>Lampu Taman</td><td class="num">25 VA</td></tr>
+                <tr><td>Taman</td><td>Lampu Taman</td><td class="num">25 VA</td></tr>
               </tbody>
             </table>
           </div>
@@ -754,7 +765,7 @@ const devices = [
   { id: "lampu-kamar", name: "Lampu Kamar", room: "Kamar Utama", va: 15, type: "lamp", mats: [], on: false, brightness: 0 },
   { id: "ac-kamar", name: "AC Kamar", room: "Kamar Utama", va: 700, type: "ac", mats: [], on: false, brightness: 1 },
   { id: "lampu-dapur", name: "Lampu Dapur", room: "Dapur", va: 18, type: "lamp", mats: [], on: false, brightness: 0 },
-  { id: "lampu-taman", name: "Lampu Taman", room: "Dapur", va: 25, type: "lamp", mats: [], on: false, brightness: 0 },
+  { id: "lampu-taman", name: "Lampu Taman", room: "Taman", va: 25, type: "lamp", mats: [], on: false, brightness: 0 },
 ];
 const byId = Object.fromEntries(devices.map((d) => [d.id, d]));
 setActive(0);
@@ -871,8 +882,8 @@ function updateHud() {
 }
 function updateVisuals() {
   const s = scenarios[scenario];
-  roomLights.forEach((light, i) => {
-    const ids = [["lampu-tamu"], ["lampu-kamar"], ["lampu-dapur", "lampu-taman"]][i];
+  roomLights.forEach((light) => {
+    const ids = light.userData.ids || [];
     const level = Math.max(0, ...ids.map((id) => (byId[id].on ? byId[id].brightness : 0)));
     light.userData.target = level * 90;
   });
@@ -1043,6 +1054,77 @@ if (renderer) {
   sink.receiveShadow = true;
   house.add(sink);
 
+  // Taman (ruang baru): lantai rumput, pagar, tanaman, bangku, dan jalur setapak.
+  const grassMat = mat(0x6ea56a, 0.95);
+  const soilMat = mat(0x7a5a3a, 0.95);
+  const leafMat = mat(0x4f9a58, 0.9);
+  const leafDarkMat = mat(0x2f7a45, 0.92);
+  const flowerPink = mat(0xe8a6bf, 0.85);
+  const flowerYellow = mat(0xf2d36b, 0.85);
+  const stoneMat = mat(0xc8cec7, 0.9);
+  box(2.35, 0.1, 2.1, grassMat, 2.35, -0.05, 3.35, house, false, true);
+  // Pagar taman
+  const fenceMat = mat(0xd8c8a8, 0.85);
+  for (let i = 0; i < 7; i++) {
+    const fx = 1.28 + i * 0.36;
+    box(0.06, 0.55, 0.06, fenceMat, fx, 0.28, 4.35);
+    box(0.06, 0.18, 0.02, fenceMat, fx, 0.58, 4.35);
+  }
+  box(2.35, 0.06, 0.06, fenceMat, 2.35, 0.45, 4.35);
+  box(2.35, 0.06, 0.06, fenceMat, 2.35, 0.2, 4.35);
+  for (let i = 0; i < 5; i++) {
+    const fz = 2.45 + i * 0.42;
+    box(0.06, 0.55, 0.06, fenceMat, 1.25, 0.28, fz);
+    box(0.06, 0.55, 0.06, fenceMat, 3.45, 0.28, fz);
+  }
+  box(0.06, 0.06, 1.95, fenceMat, 1.25, 0.45, 3.35);
+  box(0.06, 0.06, 1.95, fenceMat, 1.25, 0.2, 3.35);
+  box(0.06, 0.06, 1.95, fenceMat, 3.45, 0.45, 3.35);
+  box(0.06, 0.06, 1.95, fenceMat, 3.45, 0.2, 3.35);
+  // Jalur setapak batu
+  [[2.35,2.55],[2.2,2.9],[2.5,3.2],[2.35,3.55],[2.35,3.95]].forEach(([sx,sz],i)=>{
+    const stone = new THREE.Mesh(new THREE.CylinderGeometry(0.18+i%2*0.03,0.2+i%2*0.03,0.04,7), stoneMat);
+    stone.position.set(sx,0.02,sz); stone.rotation.y=i*0.4; stone.receiveShadow=true; stone.castShadow=true; house.add(stone);
+  });
+  // Bangku taman
+  box(0.9, 0.08, 0.34, woodMat, 1.65, 0.28, 3.1);
+  box(0.9, 0.34, 0.06, woodMat, 1.65, 0.45, 2.95);
+  box(0.06, 0.24, 0.28, darkMat, 1.28, 0.12, 3.1);
+  box(0.06, 0.24, 0.28, darkMat, 2.02, 0.12, 3.1);
+  // Meja kecil taman
+  const tableTop = new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.28,0.04,20), woodMat);
+  tableTop.position.set(2.85,0.34,3.0); tableTop.castShadow=true; tableTop.receiveShadow=true; house.add(tableTop);
+  const tableLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.05,0.32,12), darkMat);
+  tableLeg.position.set(2.85,0.16,3.0); tableLeg.castShadow=true; house.add(tableLeg);
+  // Pot tanaman besar
+  function addPlant(x,z,scale=1,flowerMat=null){
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.16*scale,0.12*scale,0.22*scale,12), mat(0xc96a4a,0.8));
+    pot.position.set(x,0.11*scale,z); pot.castShadow=true; pot.receiveShadow=true; house.add(pot);
+    const soil = new THREE.Mesh(new THREE.CylinderGeometry(0.14*scale,0.14*scale,0.03,12), soilMat);
+    soil.position.set(x,0.22*scale,z); house.add(soil);
+    const leaves = new THREE.Mesh(new THREE.SphereGeometry(0.24*scale,10,10), (x+z)%0.5>0.2?leafMat:leafDarkMat);
+    leaves.position.set(x,0.42*scale,z); leaves.scale.y=1.1; leaves.castShadow=true; house.add(leaves);
+    const leaves2 = new THREE.Mesh(new THREE.SphereGeometry(0.16*scale,10,10), leafDarkMat);
+    leaves2.position.set(x+0.06*scale,0.55*scale,z-0.04*scale); leaves2.castShadow=true; house.add(leaves2);
+    if(flowerMat){
+      for(let i=0;i<5;i++){
+        const fl=new THREE.Mesh(new THREE.SphereGeometry(0.035*scale,8,8), flowerMat);
+        const a=i/5*Math.PI*2; fl.position.set(x+Math.cos(a)*0.14*scale,0.52*scale+Math.sin(i)*0.03, z+Math.sin(a)*0.14*scale); house.add(fl);
+      }
+    }
+  }
+  addPlant(1.55,2.75,1.0,flowerPink);
+  addPlant(3.15,2.7,0.9,flowerYellow);
+  addPlant(1.55,3.95,1.1,flowerYellow);
+  addPlant(3.1,3.95,1.0,flowerPink);
+  addPlant(2.75,4.1,0.75,null);
+  // Semak hias
+  function addBush(x,z,s=1){
+    const b=new THREE.Mesh(new THREE.SphereGeometry(0.2*s,10,9), leafMat);
+    b.position.set(x,0.16*s,z); b.scale.set(1.2,0.8,1); b.castShadow=true; b.receiveShadow=true; house.add(b);
+  }
+  addBush(1.4,3.3,0.9); addBush(3.2,3.35,0.8); addBush(2.1,4.1,0.7);
+
   // Kusen pintu dan eaves atap supaya rumah terbaca sebagai bangunan.
   [-2.35, 0, 2.35].forEach((x) => {
     box(0.08, 1.0, 0.08, wallMat, x - 0.42, 0.55, 2.22);
@@ -1077,6 +1159,7 @@ if (renderer) {
   addLabel("RUANG TAMU", -2.35, 1.75);
   addLabel("KAMAR UTAMA", 0, 1.75);
   addLabel("DAPUR", 2.35, 1.75);
+  addLabel("TAMAN", 2.35, 3.55);
 
   const pickables = [];
   const lampSpots = [
@@ -1085,8 +1168,10 @@ if (renderer) {
     { owner: "lampu-kamar", x: -0.6, z: -0.8 },
     { owner: "lampu-kamar", x: 0.7, z: 0.9 },
     { owner: "lampu-dapur", x: 1.8, z: -0.7 },
-    { owner: "lampu-taman", x: 2.9, z: 0.8 },
+    { owner: "lampu-taman", x: 2.35, z: 3.65 },
   ];
+  // Lampu taman model tiang (garden post lamp) ditempatkan terpisah agar jelas di taman.
+
   const haloCanvas = document.createElement("canvas");
   haloCanvas.width = haloCanvas.height = 64;
   const hctx = haloCanvas.getContext("2d");
@@ -1107,8 +1192,10 @@ if (renderer) {
       emissiveIntensity: 0.05,
       roughness: 0.4,
     });
-    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 12), m);
-    bulb.position.set(x, 1.2, z);
+    const isGarden = owner === "lampu-taman";
+    const bulbY = isGarden ? 0.95 : 1.2;
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(isGarden ? 0.12 : 0.11, 16, 12), m);
+    bulb.position.set(x, bulbY, z);
     bulb.castShadow = true;
     house.add(bulb);
     byId[owner].mats.push(m);
@@ -1119,11 +1206,23 @@ if (renderer) {
       blending: THREE.AdditiveBlending,
     }));
     halo.position.copy(bulb.position);
-    halo.scale.set(0.75, 0.75, 1);
+    halo.scale.set(isGarden ? 1.0 : 0.75, isGarden ? 1.0 : 0.75, 1);
     house.add(halo);
     if (!byId[owner].halos) byId[owner].halos = [];
     byId[owner].halos.push(halo);
-    box(0.09, 0.08, 0.09, capMat, x, 1.31, z);
+    if (isGarden) {
+      // Tiang lampu taman
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.045,0.82,10), metalMat);
+      pole.position.set(x,0.41,z); pole.castShadow=true; pole.receiveShadow=true; house.add(pole);
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.12,0.05,12), darkMat);
+      base.position.set(x,0.025,z); base.receiveShadow=true; house.add(base);
+      const cap = new THREE.Mesh(new THREE.ConeGeometry(0.16,0.12,8), darkMat);
+      cap.position.set(x,1.1,z); cap.castShadow=true; house.add(cap);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.09,0.015,8,18), metalMat);
+      ring.position.set(x,0.95,z); ring.rotation.x=Math.PI/2; house.add(ring);
+    } else {
+      box(0.09, 0.08, 0.09, capMat, x, 1.31, z);
+    }
   });
 
   function addAirflow(x) {
@@ -1183,10 +1282,16 @@ if (renderer) {
     pickables.push(sensor);
   });
 
-  roomLights = [-2.35, 0, 2.35].map((x) => {
+  roomLights = [
+    { x: -2.35, z: 0.1, ids: ["lampu-tamu"] },
+    { x: 0, z: 0.1, ids: ["lampu-kamar"] },
+    { x: 2.35, z: 0.1, ids: ["lampu-dapur"] },
+    { x: 2.35, z: 3.65, ids: ["lampu-taman"] },
+  ].map(({ x, z, ids }) => {
     const light = new THREE.PointLight(0xffd9a0, 0, 4);
-    light.position.set(x, 1.25, 0.1);
+    light.position.set(x, 1.25, z);
     light.userData.target = 0;
+    light.userData.ids = ids;
     house.add(light);
     return light;
   });
@@ -1197,17 +1302,43 @@ if (renderer) {
 
   const baseYaw = 0.71;
   const basePitch = 0.43;
-  const radius = 11.3;
+  let radius = 11.3;
+  let targetRadius = 11.3;
   let yaw = 0;
   let pitch = 0;
+  let targetYaw = 0;
+  let targetPitch = 0;
   let dragging = false;
   let lastX = 0;
   let lastY = 0;
+  let userControlled = false;
+  const look = new THREE.Vector3(0, 0.6, 0.55);
+  const targetLook = new THREE.Vector3(0, 0.6, 0.55);
+  const cameraPresets = {
+    overall: { yaw: 0, pitch: 0, radius: 11.3, look: [0, 0.6, 0.55] },
+    tamu:    { yaw: 0.55, pitch: -0.02, radius: 6.4, look: [-2.35, 0.75, -0.1] },
+    kamar:   { yaw: 0.0,  pitch: -0.02, radius: 6.4, look: [0, 0.75, -0.1] },
+    dapur:   { yaw: -0.55,pitch: -0.02, radius: 6.2, look: [2.35, 0.75, -0.2] },
+    taman:   { yaw: -0.7, pitch: -0.12, radius: 6.8, look: [2.35, 0.35, 3.25] },
+  };
+  function focusPreset(name) {
+    const preset = cameraPresets[name];
+    if (!preset) return;
+    userControlled = true;
+    targetYaw = preset.yaw;
+    targetPitch = preset.pitch;
+    targetRadius = preset.radius;
+    targetLook.set(preset.look[0], preset.look[1], preset.look[2]);
+  }
   function applyCamera() {
     const a = baseYaw + yaw;
     const p = basePitch + pitch;
-    camera.position.set(Math.sin(a) * radius * Math.cos(p), Math.sin(p) * radius + 0.7, Math.cos(a) * radius * Math.cos(p));
-    camera.lookAt(0, 0.7, 0);
+    camera.position.set(
+      Math.sin(a) * radius * Math.cos(p),
+      Math.sin(p) * radius + 0.7,
+      Math.cos(a) * radius * Math.cos(p)
+    );
+    camera.lookAt(look);
   }
   applyCamera();
 
@@ -1233,6 +1364,7 @@ if (renderer) {
   }
   canvas.addEventListener("pointerdown", (event) => {
     dragging = true;
+    userControlled = true;
     lastX = event.clientX;
     lastY = event.clientY;
     canvas.setPointerCapture(event.pointerId);
@@ -1240,14 +1372,19 @@ if (renderer) {
   });
   canvas.addEventListener("pointermove", (event) => {
     if (dragging) {
-      yaw -= (event.clientX - lastX) * 0.006;
-      pitch = THREE.MathUtils.clamp(pitch - (event.clientY - lastY) * 0.004, -0.25, 0.45);
+      targetYaw -= (event.clientX - lastX) * 0.006;
+      targetPitch = THREE.MathUtils.clamp(targetPitch - (event.clientY - lastY) * 0.004, -0.35, 0.6);
       lastX = event.clientX;
       lastY = event.clientY;
-      applyCamera();
     }
     hover(event);
   });
+  canvas.addEventListener("wheel", (event) => {
+    event.preventDefault();
+    userControlled = true;
+    const delta = event.deltaY * (event.deltaMode === 1 ? 0.35 : 0.01);
+    targetRadius = THREE.MathUtils.clamp(targetRadius + delta, 4.2, 16.5);
+  }, { passive: false });
   const endDrag = (event) => {
     dragging = false;
     if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
@@ -1278,7 +1415,12 @@ if (renderer) {
     timer.update();
     const dt = timer.getDelta();
     const t = timer.getElapsed();
-    if (!reduced && !dragging) yaw += dt * 0.07;
+    const lerpK = Math.min(1, dt * 5);
+    if (!reduced && !dragging && !userControlled) targetYaw += dt * 0.07;
+    yaw = THREE.MathUtils.lerp(yaw, targetYaw, lerpK);
+    pitch = THREE.MathUtils.lerp(pitch, targetPitch, lerpK);
+    radius = THREE.MathUtils.lerp(radius, targetRadius, lerpK);
+    look.lerp(targetLook, lerpK);
     applyCamera();
     devices.forEach((d) => {
       const base = d.on ? (d.type === "ac" ? 1.15 : 3.6 * d.brightness) : 0.02;
@@ -1305,8 +1447,28 @@ if (renderer) {
     renderer.render(scene, camera);
   }
   renderer.setAnimationLoop(frame);
-  Object.assign(window, { __slide3d: { renderer, scene, devices, evaluate, ruleState, resetRules, terapkanStateJava, lepasModeJava, modeJava: () => modeJava } });
+  function zoomBy(delta) {
+    userControlled = true;
+    targetRadius = THREE.MathUtils.clamp(targetRadius + delta, 4.2, 16.5);
+  }
+  Object.assign(window, { __slide3d: { renderer, scene, devices, evaluate, ruleState, resetRules, terapkanStateJava, lepasModeJava, modeJava: () => modeJava, focusPreset, zoomBy } });
 }
+
+function cameraAction(name) {
+  const api = window.__slide3d;
+  if (!api) return;
+  if (name === "zoom-in") return api.zoomBy(-0.8);
+  if (name === "zoom-out") return api.zoomBy(0.8);
+  api.focusPreset(name);
+}
+["overall","tamu","kamar","dapur","taman"].forEach((name) => {
+  const btn = document.getElementById("cam-" + name);
+  if (btn) btn.addEventListener("click", () => cameraAction(name));
+});
+const zin = document.getElementById("cam-zoom-in");
+const zout = document.getElementById("cam-zoom-out");
+if (zin) zin.addEventListener("click", () => cameraAction("zoom-in"));
+if (zout) zout.addEventListener("click", () => cameraAction("zoom-out"));
 
 document.getElementById("run-sim").addEventListener("click", () => {
   lepasModeJava();
